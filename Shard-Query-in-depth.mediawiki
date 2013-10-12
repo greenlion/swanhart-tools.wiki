@@ -27,32 +27,34 @@ Shard-Query is designed to work with a <A href="http://en.wikipedia.org/wiki/Sha
 Shard-Query includes two shard "mappers", described below.
 
 == Hash mapper ==
-Hash based sharding features very fast row to shard lookups (this is called mapping) because no network round trip is required to calculate the lookup.  The downsides are significant though, because the number of shards is fixed.
+Hash based sharding features very fast row to shard lookups (this is called mapping) because no network round trip is required to calculate the lookup.  The downsides are significant though, because the number of shards is fixed.  This can easily lead to data distribution issues unless you are sure that the shard key will evenly distribute at all times.
 
-<img src="http://shard-query.googlecode.com/svn/trunk/doc/hash_mapper.png"></img>
+[http://shard-query.googlecode.com/svn/trunk/doc/hash_mapper.png]
 
 == Directory mapper ==
-Directory based sharding uses a database table on a directory database server to map rows to shards.This is very scalable, because rows can be migrated between shards, and the number of shards is not fixed (it can be easily grown).Directory mapping can be a problem if the directory must be very large (too large for a single directory server.)Directory mapping is slightly slower than hash mapping because a round trip and database lookups must be performed.
+Directory based sharding uses a database table on a directory database server to map rows to shards.  This can make the system scale more easily, as it allows rows to be migrated between shards.  In addition, the number of shards is not fixed and can be easily grown.  Directory mapping can be a problem if the directory must be very large.  Directory mapping is slower than hash mapping because a round trip and database lookups must be performed.  When examining more than trivial amounts of data, the overhead is negligible.
 
-http://shard-query.googlecode.com/svn/trunk/doc/directory_mapper.png
-
-The above image is a simplification.Here is the actual Shard-Query configuration and mapping database schema:
-http://shard-query.googlecode.com/svn/trunk/doc/shard_query_schema.png
+[http://shard-query.googlecode.com/svn/trunk/doc/directory_mapper.png]
 
 == Automatic Sharding ==
+== Tables ==
+=== Sharded Tables ===
+When setting up Shard-Query, a "shard key" is selected.  This column, when present in a row, identifies the table as being "sharded".  This means that the data in the table will depend on the value of the "shard key" column in each row.  No single server will have an entire copy of a sharded table.  Because the "shard key" is used to determine on which server the row is stored, rows in different tables that shared the same "shard key" value will be stored on the same server.  This means that you can join tables together that are sharded, as long as you included the shard key in the join.
+
+=== Un-Sharded Tables ===
+Shard-Query supports un-sharded tables.  Un-sharded tables are tables which do not contain the "shard key".  Insertions into un-sharded tables go to all shards.  When a query does not reference any sharded tables, then the query is sent to only a single shard to prevent duplication of data.
+
+== SQL handling ==
 === SELECT queries ===
 Shard-Query uses one of the above mappers in order to determine to which shards a query should be sent based on the WHERE clause used in the query.It may be possible to reduce the number of shards to which to send a query when the WHERE clause includes a condition on the shard column.
 
 Shard-Query automatically rewrites queries so that they return proper results when the query is executed over multiple shards.For example, when the COUNT aggregate function is used, it is executed as the SUM of the COUNT from each of the queried shards.Shard-Query elects a 'coordinator node' for each SELECT query, which is used for aggregating the results.
 
 === INSERT and loading ===
-When loading data or inserting rows, Shard-Query examines the data being inserted and sends the row to the appropriate shard.The loader is massively parallel and will load delimited files in chunks in parallel.
+When loading data or inserting rows, Shard-Query examines the data being inserted and sends the row to the appropriate shard.  The loader is massively parallel and will load delimited files in chunks in parallel.
 
-=== DDL and other DML statements ===
+=== DDL and other statements ===
 All SQL except SELECT and INSERT is sent to all shards.
-
-=== Un-Sharded Tables ===
-Shard-Query supports both sharded and un-sharded tables.Un-sharded tables are tables which do not contain the shard column.Insertions into un-sharded tables go to all shards.If a query contains no sharded tables, then the query is sent to only a single shard to prevent duplication of data.
 
 = Built-In tools =
 Shard-Query includes
@@ -68,12 +70,12 @@ You can reach the UI by visiting the url: `http://your_server/shard_query`
 
 The default username is: user and the password is mpp
 
-*Screenshot*
+== MySQL proxy ==
+There is a transparent proxy LUA script in the proxy/ directory.  You must update the LUA script and place the name of the virtual schema inside.  (it defaults to 'default')
 
-http://shard-query.googlecode.com/svn/trunk/doc/shard_query_gui.png
+You must install the Gearman UDF into the server which you run the proxy against (usually the directory server).  You must set up the gearman UDF with gearman_set_servers() before running the proxy.
 
-keywords
-
+=== keywords ===
 sharding
 mysql and sharding for mysql
 queries and partitioning and parallelism
