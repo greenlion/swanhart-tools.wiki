@@ -74,9 +74,3 @@ The default username is: user and the password is mpp
 There is a transparent proxy LUA script in the proxy/ directory.  You must update the LUA script and place the name of the virtual schema inside.  (it defaults to 'default')
 
 You must install the Gearman UDF into the server which you run the proxy against (usually the directory server).  You must set up the gearman UDF with gearman_set_servers() before running the proxy.
-
-=== keywords ===
-sharding
-mysql and sharding for mysql
-queries and partitioning and parallelism
-transparent sharding
