@@ -34,42 +34,56 @@ Shard-Query works best with data marts utilizing a star schema.  Shard-Query als
 * cron (for automatic gearman management)
 * php-mbstring, php-mysql
 
-<hr>
+== Sharding Support == 
+Shard-Query is designed to work with a data set that can be "sharded".  Shard-Query is designed to make a group of shards behave as one virtual database server, even for complex queries.
+=== What is sharding ===
+MySQL and many other databases tend to have scalability challenges as the size of the data set increases.  There are two major reasons for this.  The first is that indexes tend to get very slow and very big as the database size increases, because indexes must fit into memory for efficient operations.  The second reason is that databases usually only have single threaded queries.
 
-= Sharding Support = 
-Shard-Query is designed to work with a <A href="http://en.wikipedia.org/wiki/Shard_%28database_architecture%29">sharded</a> data set.  Shard-Query is designed to make a group of shards behave as one virtual database server, even for complex queries.
+Sharding resolves these issue in two ways.  First and foremost, sharding splits the largest table or tables into smaller tables on many nodes.  There is normally one column in the data set that the data is split on, such as customer_id or a date field.  In any case, an even data distribution is desired.  This is because sharded data sets can be operated on in parallel, as can partitioned data sets.  The latter is an important distinction.  Partitioning allows the database to split up large tables internally.
 
-Shard-Query includes two shard "mappers", described below.
+Both sharding and partitioning are very important for Shard-Query.  Shard-Query can parallelize access to partitioned tables in many cases.
 
-== Hash mapper ==
+One you pick a shard column/shard key, you must choose a mapper.  Shard-Query includes two shard "mappers", described below.  The Directory mapper is the recommended mapper!
+
+=== Hash mapper ===
 Hash based sharding features very fast row to shard lookups (this is called mapping) because no network round trip is required to calculate the lookup.  The downsides are significant though, because the number of shards is fixed.  This can easily lead to data distribution issues unless you are sure that the shard key will evenly distribute at all times.
 
 [http://shard-query.googlecode.com/svn/trunk/doc/hash_mapper.png]
 
-== Directory mapper ==
+=== Directory mapper ===
 Directory based sharding uses a database table on a directory database server to map rows to shards.  This can make the system scale more easily, as it allows rows to be migrated between shards.  In addition, the number of shards is not fixed and can be easily grown.  Directory mapping can be a problem if the directory must be very large.  Directory mapping is slower than hash mapping because a round trip and database lookups must be performed.  When examining more than trivial amounts of data, the overhead is negligible.
 
 [http://shard-query.googlecode.com/svn/trunk/doc/directory_mapper.png]
 
 == Automatic Sharding ==
-== Tables ==
 === Sharded Tables ===
 When setting up Shard-Query, a "shard key" is selected.  This column, when present in a row, identifies the table as being "sharded".  This means that the data in the table will depend on the value of the "shard key" column in each row.  No single server will have an entire copy of a sharded table.  Because the "shard key" is used to determine on which server the row is stored, rows in different tables that shared the same "shard key" value will be stored on the same server.  This means that you can join tables together that are sharded, as long as you included the shard key in the join.
 
 === Un-Sharded Tables ===
 Shard-Query supports un-sharded tables.  Un-sharded tables are tables which do not contain the "shard key".  Insertions into un-sharded tables go to all shards.  When a query does not reference any sharded tables, then the query is sent to only a single shard to prevent duplication of data.
 
-== SQL handling ==
-=== SELECT queries ===
+= SQL handling =
+== SELECT queries ==
 Shard-Query uses one of the above mappers in order to determine to which shards a query should be sent based on the WHERE clause used in the query.It may be possible to reduce the number of shards to which to send a query when the WHERE clause includes a condition on the shard column.
 
 Shard-Query automatically rewrites queries so that they return proper results when the query is executed over multiple shards.For example, when the COUNT aggregate function is used, it is executed as the SUM of the COUNT from each of the queried shards.Shard-Query elects a 'coordinator node' for each SELECT query, which is used for aggregating the results.
 
-=== INSERT and loading ===
+== INSERT and loading ==
 When loading data or inserting rows, Shard-Query examines the data being inserted and sends the row to the appropriate shard.  The loader is massively parallel and will load delimited files in chunks in parallel.
 
+S3 is now supported as well.  You must set the aws_access_key and aws_secret_key when setting up Shard-Query.  Loading from S3 is the most convenient loading mechanism, particularly if you are running in the Amazon cloud.  To load from S3, you must specify "s3://bucket/file" as the path when loading the file.
+
+=== shared_path ===
+When setting up Shard-Query you have the option to specify a shared_path.  If you want to load in parallel then set shared_path to the path the the shared filesystem (CIFS,NFS,etc) where you will place the files to be loaded.
+
+=== LOAD DATA ===
+You use the LOAD DATA INFILE 'filename' INTO TABLE ...  command in order to load data into Shard-Query.  By default background loading with Gearman will be done.  By default, the shared_path that has been configured will be searched, unless an S3 path is used or the LOCAL keyword is used (see below).
+
+=== What if I don't have a shared filesystem ===
+Use the LOCAL keyword, ie LOAD DATA LOCAL INFILE '/path/to/file'.  When you use the LOCAL keyword, a single threaded load is performed and the file is opened locally instead of searching the shared_path. 
+
 === DDL and other statements ===
-All SQL except SELECT and INSERT is sent to all shards.
+DDL is parsed and sent to all nodes.  SHOW statements are supported through the proxy interface.
 
 = Built-In tools =
 Shard-Query includes
