@@ -4,6 +4,20 @@ Shard-Query is a MPP (massively parallel processing) query engine implemented wi
 
 == Concepts ==
 
+=== Shard-Query GRID ===
+A GRID, or "Group of Redundant Independent Databases" is a collection of nodes that represent one large "virtual schema".  Each node in the grid is identified by a hostname, port and schema name where the data will be stored.
+
+=== Virtual Schema ===
+Shard-Query organizes multiple physical schemata into one virtual schema.  You choose the virtual schema name when setting up Shard-Query.  Shard-Query supports multiple different virtual schema, each with a unique sharding setup.  Keep in mind that it is not possible to join between two different virtual schema without manually setting up a federated proxy connection.
+
+=== Primary Node / Configuration repository ===
+Shard-Query requires that one node be designated for the configuration repository.  This may be one of the nodes used for storage (see storage nodes below) or it can be a dedicated node. If HA is desired for Shard-Query, then this node, like all nodes, should be made redundant using available technology such as MySQL replication, MHA,Galera repliation, DRBD/corosync/pacemaker, etc.
+
+The configuration repository is a set of MySQL tables that hold the configuration and set-up information for Shard-Query.  The repository is the first component to be configured when setting up Shard-Query.
+
+=== Storage Node ===
+Shard-Query stores data in storage nodes.  All storage nodes must contain identical schema in order for Shard-Query to work properly.  Storage nodes contain both sharded and unsharded tables.  Tables which contain the shard key are sharded, and the data in those tables is distributed around the grid.  Tables that do not contain the shard key are duplicated on all nodes.
+
 === Transactions ===
 Shard-Query behaves like READ-COMMITTED with respect to each query.  Multi-statement transactions are not supported.  XA transactions are not supported either.  Shard-Query behaves as if auto-commit is in effect.
 
