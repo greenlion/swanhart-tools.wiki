@@ -1,13 +1,14 @@
-= Shard-Query Basics =
+= Shard-Query 2.5 Manual =
 
-== What is Shard-Query? ==
 Shard-Query is a MPP (massively parallel processing) query engine implemented with PHP and Gearman.It is primarily designed to run queries over partitioned or <A href="http://en.wikipedia.org/wiki/Shard_%28database_architecture%29">sharded data sets</a>.Shard-Query is targeted mainly at big data problems, and OLAP queries in general.
 
-== What about transactions ==
-Shard-Query behaves like READ-COMMITTED in terms of transaction isolation for a single query.  Multi-statement transactions are not yet supported.  XA transactions are not supported either.
+== Concepts ==
 
-== What types of schema work best with Shard-Query ==
-Shard-Query works best with a star schema data set, and is therefore targeted towards large data marts. Shard-Query also works well with extremely large tables, such as machine generated logs or sensor data. 
+=== Transactions ===
+Shard-Query behaves like READ-COMMITTED with respect to each query.  Multi-statement transactions are not supported.  XA transactions are not supported either.  Shard-Query behaves as if auto-commit is in effect.
+
+=== What types of schema work best with Shard-Query ===
+Shard-Query works best with data marts utilizing a star schema.  Shard-Query also works well with schema that feature large tables, such as machine generated logs or sensor data.  The thing to keep in mind when creating a schema for Shard-Query is the shard column, or "shard key".  This is the column in your data set that is used to divide the data over individual shards.  The shard key must be present in every table you want to shard.
 
 == Requirements ==
 * At least one server for data storage
