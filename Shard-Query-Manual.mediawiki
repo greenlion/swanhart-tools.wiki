@@ -1,30 +1,28 @@
-= Shard-Query 2.5 Manual =
-
 Shard-Query is a MPP (massively parallel processing) query engine implemented with PHP and Gearman.It is primarily designed to run queries over partitioned or <A href="http://en.wikipedia.org/wiki/Shard_%28database_architecture%29">sharded data sets</a>.Shard-Query is targeted mainly at big data problems, and OLAP queries in general.
 
-== Concepts ==
+= Concepts =
 
-=== Shard-Query GRID ===
+== Shard-Query GRID ==
 A GRID, or "Group of Redundant Independent Databases" is a collection of nodes that represent one large "virtual schema".  Each node in the grid is identified by a hostname, port and schema name where the data will be stored.
 
-=== Virtual Schema ===
+== Virtual Schema ==
 Shard-Query organizes multiple physical schemata into one virtual schema.  You choose the virtual schema name when setting up Shard-Query.  Shard-Query supports multiple different virtual schema, each with a unique sharding setup.  Keep in mind that it is not possible to join between two different virtual schema without manually setting up a federated proxy connection.
 
-=== Primary Node / Configuration repository ===
+== Primary Node / Configuration repository ==
 Shard-Query requires that one node be designated for the configuration repository.  This may be one of the nodes used for storage (see storage nodes below) or it can be a dedicated node. If HA is desired for Shard-Query, then this node, like all nodes, should be made redundant using available technology such as MySQL replication, MHA,Galera repliation, DRBD/corosync/pacemaker, etc.
 
 The configuration repository is a set of MySQL tables that hold the configuration and set-up information for Shard-Query.  The repository is the first component to be configured when setting up Shard-Query.
 
-=== Storage Node ===
+== Storage Node ==
 Shard-Query stores data in storage nodes.  All storage nodes must contain identical schema in order for Shard-Query to work properly.  Storage nodes contain both sharded and unsharded tables.  Tables which contain the shard key are sharded, and the data in those tables is distributed around the grid.  Tables that do not contain the shard key are duplicated on all nodes.
 
-=== Transactions ===
+== Transactions ==
 Shard-Query behaves like READ-COMMITTED with respect to each query.  Multi-statement transactions are not supported.  XA transactions are not supported either.  Shard-Query behaves as if auto-commit is in effect.
 
-=== What types of schema work best with Shard-Query ===
+== What types of schema work best with Shard-Query ==
 Shard-Query works best with data marts utilizing a star schema.  Shard-Query also works well with schema that feature large tables, such as machine generated logs or sensor data.  The thing to keep in mind when creating a schema for Shard-Query is the shard column, or "shard key".  This is the column in your data set that is used to divide the data over individual shards.  The shard key must be present in every table you want to shard.
 
-== Requirements ==
+= Requirements =
 * At least one server for data storage
 * A database schema for storing the Shard-Query configuration 
 * MySQL 5.1+ 
@@ -34,9 +32,9 @@ Shard-Query works best with data marts utilizing a star schema.  Shard-Query als
 * cron (for automatic gearman management)
 * php-mbstring, php-mysql
 
-== Sharding Support == 
+= Sharding Support = 
 Shard-Query is designed to work with a data set that can be "sharded".  Shard-Query is designed to make a group of shards behave as one virtual database server, even for complex queries.
-=== What is sharding ===
+== What is sharding ==
 MySQL and many other databases tend to have scalability challenges as the size of the data set increases.  There are two major reasons for this.  The first is that indexes tend to get very slow and very big as the database size increases, because indexes must fit into memory for efficient operations.  The second reason is that databases usually only have single threaded queries.
 
 Sharding resolves these issue in two ways.  First and foremost, sharding splits the largest table or tables into smaller tables on many nodes.  There is normally one column in the data set that the data is split on, such as customer_id or a date field.  In any case, an even data distribution is desired.  This is because sharded data sets can be operated on in parallel, as can partitioned data sets.  The latter is an important distinction.  Partitioning allows the database to split up large tables internally.
