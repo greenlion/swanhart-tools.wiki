@@ -70,25 +70,11 @@ Use the LOCAL keyword, ie LOAD DATA LOCAL INFILE '/path/to/file'.  When you use 
 === DDL and other statements ===
 DDL is parsed and sent to all nodes.  SHOW statements are supported through the proxy interface.
 
-= Built-In tools =
-Shard-Query includes
-== Command-line tools ==
-* bin/run_query - tool to run queries.use php ./run_query --help.This is the tool you should look at to see how to integrate Shard-Query in your own app.
-
-* loader- tool to load (or pre-split) flat files for sharded loading.
-
-== REST UI ==
-The REST UI is installed in /usr/share/shard-query/ui by default.
-
-You can reach the UI by visiting the url: `http://your_server/shard_query`
-
-The default username is: user and the password is mpp
+= Examples =
+* bin/run_query - tool to run queries. This is the tool you should look at to see how to integrate Shard-Query in your own app.
 
 == MySQL proxy ==
-There is a transparent proxy LUA script in the proxy/ directory.  You must update the LUA script and place the name of the virtual schema inside.  (it defaults to 'default')
-
-You must install the Gearman UDF into the server which you run the proxy against (usually the directory server).  You must set up the gearman UDF with gearman_set_servers() before running the proxy.
-
+Shard-Query includes a MySQL proxy compatible LUA script for transparent access to Shard-Query. You must install the Gearman UDF into the server which you run the proxy against (usually the primary node).  You must set up the gearman UDF with gearman_set_servers() before connecting to the proxy.
 
 = Requirements =
 * At least one server for data storage
@@ -97,5 +83,4 @@ You must install the Gearman UDF into the server which you run the proxy against
 * Apache
 * PHP, PEAR
 * gearmand (get it from epel, or compile from gearman.org)
-* cron (for automatic gearman management)
 * php-mbstring, php-mysql
