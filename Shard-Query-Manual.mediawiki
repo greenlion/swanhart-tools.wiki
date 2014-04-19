@@ -1,5 +1,7 @@
 Shard-Query is a MPP (massively parallel processing) query engine implemented with PHP and Gearman.  It is designed to run queries over partitioned or <A href="http://en.wikipedia.org/wiki/Shard_%28database_architecture%29">sharded data sets</a>. Shard-Query is targeted mainly at big data problems, and OLAP queries in general.  Shard-Query is especially effective at querying very large tables, such as log tables and it works very well with star schemas.  
 
+IMPORTANT: Please use the latest MySQL 5.6 release for best results.
+
 = Concepts =
 
 == Shard-Query GRID ==
@@ -112,16 +114,21 @@ If an IN list greater than this size is encountered it will be broken up into mu
 === inlist_merge_size ===
 If an IN list exceeds inlist_merge_threshold items, it is broken up into IN lists of inlist_merge_size or lesser.
 
-= Examples =
-Look at bin/run_query to see how to integrate Shard-Query in your own app.
-
 = MySQL proxy =
-Shard-Query includes a MySQL proxy compatible LUA script for transparent access to Shard-Query. You must install the Gearman UDF into the server which you run the proxy against (usually the primary node).  You must set up the gearman UDF with gearman_set_servers() before connecting to the proxy.
+Shard-Query includes a MySQL proxy compatible LUA script for transparent access to Shard-Query. You must install the Gearman UDF into the server which you run the proxy against (usually the primary node).  You must set up the gearman UDF with gearman_set_servers() before connecting to the proxy.  Simply specify the LUA script as an option to MySQL proxy.
+
+= GUI =
+If you are using a pre-installed AWS AMI, a GUI will be available after initial node setup.  If you installed Shard-Query manually, the installation instructions (see INSTALL in the source) include information about installing the GUI.  Once you put the appropriate files in place (including the .conf file), you can access Shard-Query at http://hostname/shard-query/
+
+= Examples =
+Look at bin/run_query to see how to directly integrate Shard-Query in your own app.  If you simply want to execute queries, consider using the proxy.
+
+provision.sh contains complete setup steps from a base CentOS 6.4 system with the "development tools" installed.
 
 = Requirements =
 * At least one server for data storage
 * A database schema for storing the Shard-Query configuration 
-* MySQL 5.1+ 
+* MySQL 5.1+ (5.6 STRONGLY suggested!)
 * Apache
 * PHP, PEAR
 * gearmand (get it from epel, or compile from gearman.org)
