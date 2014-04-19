@@ -53,27 +53,36 @@ Shard-Query uses one of the above mappers in order to determine to which shards 
 
 Shard-Query automatically rewrites queries so that they return proper results when the query is executed over multiple shards.For example, when the COUNT aggregate function is used, it is executed as the SUM of the COUNT from each of the queried shards.Shard-Query elects a 'coordinator node' for each SELECT query, which is used for aggregating the results.
 
-== INSERT and loading ==
+== INSERT and REPLACE queries ==
+Shard-Query will examine each row and send it to the appropriate shard.
+
+= UPDATE, DDL and other statements =
+UPDATE statements, DELETE statements and DDL are sent to all nodes.  SHOW statements are only currently supported through the proxy interface.
+
+= Loading =
 When loading data or inserting rows, Shard-Query examines the data being inserted and sends the row to the appropriate shard.  The loader is massively parallel and will load delimited files in chunks in parallel.
 
-S3 is now supported as well.  You must set the aws_access_key and aws_secret_key when setting up Shard-Query.  Loading from S3 is the most convenient loading mechanism, particularly if you are running in the Amazon cloud.  To load from S3, you must specify "s3://bucket/file" as the path when loading the file.
+== shared_path ==
+When setting up Shard-Query you have the option to specify a shared_path.  If you want to load in parallel then you should set shared_path to the path the the shared filesystem (CIFS,NFS,etc) where you will place the files to be loaded.
 
-=== shared_path ===
-When setting up Shard-Query you have the option to specify a shared_path.  If you want to load in parallel then set shared_path to the path the the shared filesystem (CIFS,NFS,etc) where you will place the files to be loaded.
+== LOAD DATA INFILE ==
+You use the "LOAD DATA INFILE MySQL command to load data into Shard-Query.  By default the loader will create many background jobs.  The jobs will be executed by Gearman workers.  Do not specify a path to the file, the shared_path that has been configured will be searched for the file.  
 
-=== LOAD DATA ===
-You use the LOAD DATA INFILE 'filename' INTO TABLE ...  command in order to load data into Shard-Query.  By default background loading with Gearman will be done.  By default, the shared_path that has been configured will be searched, unless an S3 path is used or the LOCAL keyword is used (see below).
+== What if I don't have a shared filesystem ==
+Use the LOCAL keyword, ie LOAD DATA LOCAL INFILE '/path/to/file'.  When you use the LOCAL keyword, a single threaded load is performed and the file is opened locally instead of searching the shared_path.  Another option is to place the files in S3 and load them from there.
 
-=== What if I don't have a shared filesystem ===
-Use the LOCAL keyword, ie LOAD DATA LOCAL INFILE '/path/to/file'.  When you use the LOCAL keyword, a single threaded load is performed and the file is opened locally instead of searching the shared_path. 
+== S3 ==
+Loading from S3 is now supported as well.  You must set the aws_access_key and aws_secret_key when setting up Shard-Query.  Loading from S3 is the most convenient loading mechanism, particularly if you are running in the Amazon cloud.  To load from S3, you must specify "s3://bucket/file" as the path when loading the file.
 
-=== DDL and other statements ===
-DDL is parsed and sent to all nodes.  SHOW statements are supported through the proxy interface.
+== INSERT ... SELECT and CREATE TABLE ... SELECT ==
+Both INSERT ... SELECT and CREATE TABLE ... AS SELECT (CTAS) are both supported by Shard-Query.  
+
+When using CTAS do not add columns that do not exist in the resultset, and make sure all columns are aliased properly.
 
 = Examples =
-* bin/run_query - tool to run queries. This is the tool you should look at to see how to integrate Shard-Query in your own app.
+Look at bin/run_query to see how to integrate Shard-Query in your own app.
 
-== MySQL proxy ==
+= MySQL proxy =
 Shard-Query includes a MySQL proxy compatible LUA script for transparent access to Shard-Query. You must install the Gearman UDF into the server which you run the proxy against (usually the primary node).  You must set up the gearman UDF with gearman_set_servers() before connecting to the proxy.
 
 = Requirements =
