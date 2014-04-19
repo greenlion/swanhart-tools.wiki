@@ -90,7 +90,6 @@ There are three ways to change the Shard-Query configuration.
 * Update the schemata_config table in the Shard-Query configuration repo/primary node
 * Use the GUI
 
-PLEASE NOTE - 
 == Config Options ==
 === schema_name ===
 The name of the virtual schema
