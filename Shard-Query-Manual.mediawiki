@@ -66,7 +66,11 @@ When loading data or inserting rows, Shard-Query examines the data being inserte
 When setting up Shard-Query you have the option to specify a shared_path.  If you want to load in parallel then you should set shared_path to the path the the shared filesystem (CIFS,NFS,etc) where you will place the files to be loaded.
 
 == LOAD DATA INFILE ==
-You use the "LOAD DATA INFILE MySQL command to load data into Shard-Query.  By default the loader will create many background jobs.  The jobs will be executed by Gearman workers.  Do not specify a path to the file, the shared_path that has been configured will be searched for the file.  
+You use the "LOAD DATA INFILE" MySQL command to load data into Shard-Query.  By default, that is when no LOCAL keyword is used, the load will be performed in multiple background jobs.  There are two phases to loading a file.  The first phase, or "scanning phase", can take some time, especially if the file is very large, or if it is remote, such as S3.  The scanning phase examines portions of the input file to determine where to end each input "chunk" to the loader.  This is necessary because the loader will load the file in multiple chunks and chunks must end on a end-of-line boundary.  
+
+After the file is scanned and the background jobs are created, the jobs will be executed by Gearman workers in the background.  There is a program in bin/ called update_job_table.  This script can be executed to see how far along the load is.  There are two options.  --verbose will print out extra information and --wait will make the tool run a loop, displaying the status each iteration and looping until all jobs are completed.
+
+Important: Do not specify a path to the file!  The shared_path that has been configured will be searched for the file.  
 
 == What if I don't have a shared filesystem ==
 Use the LOCAL keyword, ie LOAD DATA LOCAL INFILE '/path/to/file'.  When you use the LOCAL keyword, a single threaded load is performed and the file is opened locally instead of searching the shared_path.  Another option is to place the files in S3 and load them from there.
