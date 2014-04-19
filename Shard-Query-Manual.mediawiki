@@ -30,7 +30,7 @@ Sharding resolves these issue in two ways.  First and foremost, sharding splits 
 Both sharding and partitioning are very important for Shard-Query.  Shard-Query can add parallelism to queries over both partitioned tables in many cases, in addition to over shards.
 
 == Partitioning ==
-Like sharding, partitioning divides up data into smaller "buckets" called partitions.  Shard-Query can access partitions in parallel, increasing the performance of queries.  This parallel query ability makes Shard-Query extremely powerful, but you must partition your tables in order to get benefit from it.  You can use HASH or KEY partitioning to simplify this.
+Like sharding, partitioning divides up data into smaller "buckets" called partitions.  Shard-Query can access partitions in parallel, increasing the performance of queries.  This parallel query ability makes Shard-Query extremely powerful, but you must partition your tables in order to get benefit from it.  You can use HASH or KEY partitioning to simplify this. For best performance IT IS IMPORTANT TO PARTITION YOUR TABLES which will allow Shard-Query to access the table in parallel.
 
 == Sharded Tables ==
 When setting up Shard-Query, a "shard key" is selected.  This column, when present in a row, identifies the table as being "sharded".  This means that the data in the table will depend on the value of the "shard key" column in each row.  No single server will have an entire copy of a sharded table.  Because the "shard key" is used to determine on which server the row is stored, rows in different tables that shared the same "shard key" value will be stored on the same server.  This means that you can join tables together that are sharded, as long as you included the shard key in the join.
