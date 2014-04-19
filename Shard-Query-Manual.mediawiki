@@ -79,6 +79,31 @@ Both INSERT ... SELECT and CREATE TABLE ... AS SELECT (CTAS) are both supported 
 
 When using CTAS do not add columns that do not exist in the resultset, and make sure all columns are aliased properly.
 
+= Configuration = 
+There are three ways to change the Shard-Query configuration.
+* Place configuration options in a .ini file and use setup_virtual_schema.php
+* Update the schemata_config table in the Shard-Query configuration repo/primary node
+* Use the GUI
+
+== Config Options ==
+=== schema_name ===
+The name of the virtual schema
+
+=== column === 
+The shard column/shard key
+
+=== column_datatype ===
+The type of column being sharded on.  Options are integer or string.
+
+=== inlist ===
+The inlist option allows you to add parallelism to IN lists.  This can be enabled for all columns (inlist=*), or just a certain column (inlist=certain_column).  For example, assuming that inlist=certain_column, then the query "SELECT count(*) from some_table where certain_column IN (1,2,3)" will be executed in parallel as three separate queries "SELECT count(*) from some_table where certain_column = 1;", "SELECT count(*) from some_table where certain_column = 2;" and so on.
+
+=== between ===
+The between option works similarly to the inlist option.  It will convert BETWEEN to IN where possible, and execute in parallel.
+
+=== inlist_merge_threshold ===
+If an IN list greater than this size is encountered it will be broken up into multiple IN lists each of "inlist_size"
+
 = Examples =
 Look at bin/run_query to see how to integrate Shard-Query in your own app.
 
