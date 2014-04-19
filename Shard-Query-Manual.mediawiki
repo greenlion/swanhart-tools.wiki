@@ -80,11 +80,13 @@ Both INSERT ... SELECT and CREATE TABLE ... AS SELECT (CTAS) are both supported 
 When using CTAS do not add columns that do not exist in the resultset, and make sure all columns are aliased properly.
 
 = Configuration = 
+== Editing the configuration ==
 There are three ways to change the Shard-Query configuration.
-* Place configuration options in a .ini file and use setup_virtual_schema.php
+* Place configuration options in a .ini file and use setup_virtual_schema.php - note that you can do this with an existing schema and the configuration database will be updated appropriately
 * Update the schemata_config table in the Shard-Query configuration repo/primary node
 * Use the GUI
 
+PLEASE NOTE - 
 == Config Options ==
 === schema_name ===
 The name of the virtual schema
