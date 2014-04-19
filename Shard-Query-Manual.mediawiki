@@ -108,7 +108,10 @@ The inlist option allows you to add parallelism to IN lists.  This can be enable
 The between option works similarly to the inlist option.  It will convert BETWEEN to IN where possible, and execute in parallel.
 
 === inlist_merge_threshold ===
-If an IN list greater than this size is encountered it will be broken up into multiple IN lists each of "inlist_size"
+If an IN list greater than this size is encountered it will be broken up into multiple IN lists each of "inlist_merge_size"
+
+=== inlist_merge_size ===
+If an IN list exceeds inlist_merge_threshold items, it is broken up into IN lists of inlist_merge_size or lesser.
 
 = Examples =
 Look at bin/run_query to see how to integrate Shard-Query in your own app.
