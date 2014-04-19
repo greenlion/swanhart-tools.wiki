@@ -56,7 +56,7 @@ Shard-Query automatically rewrites queries so that they return proper results wh
 == INSERT and REPLACE queries ==
 Shard-Query will examine each row and send it to the appropriate shard.
 
-= UPDATE, DDL and other statements =
+== UPDATE, DDL and other statements ==
 UPDATE statements, DELETE statements and DDL are sent to all nodes.  SHOW statements are only currently supported through the proxy interface.
 
 = Loading =
