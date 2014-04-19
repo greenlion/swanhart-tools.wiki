@@ -1,6 +1,19 @@
 Shard-Query is a MPP (massively parallel processing) query engine implemented with PHP and Gearman.  It is designed to run queries over partitioned or <A href="http://en.wikipedia.org/wiki/Shard_%28database_architecture%29">sharded data sets</a>. Shard-Query is targeted mainly at big data problems, and OLAP queries in general.  Shard-Query is especially effective at querying very large tables, such as log tables and it works very well with star schemas.  
 
-IMPORTANT: Please use the latest MySQL 5.6 release for best results.
+= IMPORTANT = 
+
+== MySQL versions ==
+Please use the latest MySQL 5.6 release for best results.  If you use earlier versions, please only use LIST (COLUMNS), or RANGE (COLUMNS) partitioning, as HASH and KEY is not supported except on 5.6.
+
+== ports == 
+The proxy normally listens on 4040.  The web interface, if set up, listens on port 80 and is normally available at http://hostname/shard-query
+
+If you are setting up a new grid (group of machines), do not create any tables until all machines (nodes) are set up.  
+
+== Amazon AMI ==
+The proxy will listen on 4040 but will not accept any queries until the initial setup is completed.  The AMI includes a GUI listening on port 80 that you should use for setup.  
+
+When connecting to the proxy, use the username/password that you registered in the web setup.
 
 = Concepts =
 
