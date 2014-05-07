@@ -8,6 +8,7 @@ Please use the latest MySQL 5.6 release for best results.  If you use earlier ve
 == ports == 
 The proxy normally listens on 4040.  The web interface, if set up, listens on port 80 and is normally available at http://hostname/shard-query
 
+= setup all machines before loading data or creating tables =
 If you are setting up a new grid (group of machines), do not create any tables until all machines (nodes) are set up.  
 
 == Amazon AMI important information ==
