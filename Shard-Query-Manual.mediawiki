@@ -10,10 +10,12 @@ The proxy normally listens on 4040.  The web interface, if set up, listens on po
 
 If you are setting up a new grid (group of machines), do not create any tables until all machines (nodes) are set up.  
 
-== Amazon AMI ==
-The proxy will listen on 4040 but will not accept any queries until the initial setup is completed.  The AMI includes a GUI listening on port 80 that you should use for setup.  
+== Amazon AMI important information ==
+When using the Amazon marketplace AMI, the first step to configuring Shard-Query is connecting to the server with your web browser, which will launch a configuration wizard.
 
-When connecting to the proxy, use the username/password that you registered in the web setup.
+The proxy will listen on 4040 but will not accept any queries until the initial setup is completed.  The AMI includes a GUI listening on port 80 that you should use for setup.  If you are using the Amazon Marketplace AMI, only a single node is supported.  You must partition your tables for improved performance.
+
+The Amazon AMI comes with the proxy pre-installed.  When connecting to the proxy, use the username/password that you registered in the web setup.  The proxy will not answer queries until web setup has been completed.
 
 = Concepts =
 
