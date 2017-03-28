@@ -7,7 +7,7 @@
 4. Download and extract swanhart-tools. Move shard-query to /usr/share/ (so you have /usr/share/shard-query/include, etc..)
 
 5. Install the config repo
-  * cd /usr/share/shard_query
+  * cd /usr/share/shard-query
   * php install_config_repo.php
 
   > Make sure that the account you use to set up the repo was created WITH GRANT OPTION. 
